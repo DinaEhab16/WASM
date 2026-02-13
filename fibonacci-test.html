@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <title>اFibonacci</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #6c757d;
+            margin-bottom: 30px;
+        }
+        
+        .test-box {
+            background: #f8f9fa;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .test-box h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        input[type="number"] {
+            width: 150px;
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            margin-left: 10px;
+        }
+        
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: scale(1.05);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .results {
+            margin-top: 20px;
+            padding: 20px;
+            background: #263238;
+            color: #aed581;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .warning {
+            color: #ff5252;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        
+        .back-btn {
+            background: #6c757d;
+            width: 100%;
+            margin-top: 30px;
+        }
+        
+        .status {
+            text-align: center;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        
+        .loading {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .ready {
+            background: #d4edda;
+            color: #155724;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1> Fibonacci</h1>
+        
+        
+        <div id="status" class="status loading">WebAssembly...</div>
+        
+        
+        
+        <div class="test-box">
+            <h3>💪 اTest <h3>
+           
+            <input type="number" id="largeN" value="1000" min="1">
+            <button onclick="testLarge()" id="largeBtn">open</button>
+        </div>
+        
+        
+        
+        <div id="results" class="results">start</div>
+        
+        <button class="back-btn" onclick="window.location.href='index.html'">← back</button>
+    </div>
+    
+    <script>
+        var Module = {
+            onRuntimeInitialized: function() {
+                console.log('✅ WebAssembly Module loaded!');
+                document.getElementById('status').innerHTML = '✅ WebAssembly ';
+                document.getElementById('status').className = 'status ready';
+            }
+        };
+    </script>
+    
+    <script src="fibonacci.js"></script>
+    
+    <script>
+        // JavaScript implementations 
+        function fibJS(n) {
+            if (n <= 1) return n;
+            return fibJS(n - 1) + fibJS(n - 2);
+        }
+        
+        function fibJSFast(n) {
+            if (n <= 1) return n;
+            let prev = 0, curr = 1;
+            for (let i = 2; i <= n; i++) {
+                let temp = curr;
+                curr = prev + curr;
+                prev = temp;
+            }
+            return curr;
+        }
+        
+        function isPrimeJS(n) {
+            if (n < 2) return false;
+            if (n === 2) return true;
+            if (n % 2 === 0) return false;
+            
+            for (let i = 3; i * i <= n; i += 2) {
+                if (n % i === 0) return false;
+            }
+            return true;
+        }
+        
+       
+        
+        function testLarge() {
+            const n = parseInt(document.getElementById('largeN').value);
+            const btn = document.getElementById('largeBtn');
+            const resultsDiv = document.getElementById('results');
+            
+            btn.disabled = true;
+            resultsDiv.innerHTML = `ا Fibonacci(${n}) - .\n\n`;
+            
+            setTimeout(() => {
+                let output = `===  Fibonacci(${n}) ===\n\n`;
+                
+                // WASM
+                const start1 = performance.now();
+                const wasmResult = Module.ccall('fibonacci_iterative', 'number', ['number'], [n]);
+                const wasmTime = performance.now() - start1;
+                
+           =
+                
+                // JS
+                const start2 = performance.now();
+                const jsResult = fibJSFast(n);
+                const jsTime = performance.now() - start2;
+                
+             
+                
+                
+                resultsDiv.innerHTML = output;
+                btn.disabled = false;
+            }, 100);
+        }
+        
+      
+        }
+    </script>
+</body>
+</html>
